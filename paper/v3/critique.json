@@ -1,0 +1,85 @@
+{
+  "verdict": "needs_revision",
+  "iteration": 3,
+  "summary": "The draft is well scoped to a reference architecture and synthetic validation harness, and it now exists at the expected path, resolving the prior blocking input issue. However, it still overstates several research claims beyond what the grounded artifacts support, and it contains at least one concrete LaTeX/asset problem that would block a clean submission build.",
+  "issues": [
+    {
+      "id": "i_02",
+      "severity": "blocker",
+      "category": "latex",
+      "location": "Section 3.1, Figure 1 (lines 99--105)",
+      "problem": "The paper includes \\includegraphics{figures/architecture.pdf} while the draft itself contains a TODO comment indicating the figure has not yet been generated. If that asset is absent, the manuscript will fail to compile or produce a missing-figure submission artifact.",
+      "suggested_fix": "Either add the referenced file at figures/architecture.pdf and verify the paper compiles end-to-end, or replace the figure with a compilable placeholder that does not reference a missing external asset.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_03",
+      "severity": "major",
+      "category": "research_eval",
+      "location": "Abstract, sentences 1--2; Section 2.4 'Research Gaps' (lines 88--90)",
+      "problem": "The paper states as fact that existing methods offer 'no artist-specific style guarantees' and that 'no method enforces artist-specific style consistency with formal guarantees rather than soft losses.' In the validator grounding, the proposed style certificate itself is only a hypothesis, and the broader literature claim is framed as a grounded gap in the research contract but not empirically established by this project. The paper should be more careful not to present this as a verified fact established by the current artifacts.",
+      "suggested_fix": "Qualify these statements as literature-motivated motivation rather than established project findings, e.g. say prior methods typically rely on soft constraints and that this work proposes a candidate certificate mechanism whose usefulness remains to be validated on trained models.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_04",
+      "severity": "major",
+      "category": "claims",
+      "location": "Abstract, sentence 5; Introduction contribution list item 3; Discussion, first paragraph (lines 38, 55, 366--367)",
+      "problem": "The draft claims the style certificate 'provides a quantitative bound on style deviation' and later says the mechanism 'satisfies necessary metric properties.' The validator artifacts mark the certificate's practical meaning as a hypothesis and explicitly note that the 3\u03c3 threshold is empirical and that trained-model evaluation is required to verify whether it actually provides meaningful style-consistency guarantees. As written, the paper overstates a hypothesis as a settled property.",
+      "suggested_fix": "Rephrase to distinguish metric computability from validated guarantee. For example: the paper can claim that it defines a candidate certificate metric and that synthetic tests verify basic sanity properties of the implementation, while deferring any claim that it truly bounds style deviation until trained-model evaluation.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_05",
+      "severity": "major",
+      "category": "claims",
+      "location": "Related Work, Section 2.3 and 2.4; Method, Section 3.1.4; Abstract sentence 2 (lines 38, 86, 90)",
+      "problem": "The paper presents region-level attribution as something the architecture 'addresses' and says concept-based region-level attribution 'has not been demonstrated,' then describes its own attention maps as 'providing a verifiable source reference.' But the validator grounding marks attribution as a hypothesis: the code exposes attention weights and rendering, yet qualitative validity for art-historical attribution is unverified. The current wording blurs 'available attention provenance signals' with 'validated interpretable attribution.'",
+      "suggested_fix": "Narrow the claim to what the artifacts support: the architecture exposes exemplar-attention provenance signals and renders attribution maps, but whether these constitute meaningful human-interpretable attribution should be stated as an open empirical question for expert study.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_06",
+      "severity": "major",
+      "category": "research_eval",
+      "location": "Section 4.1 'What the Harness Checks' and Section 5.4/Table 3 (lines 241--249, 311--337)",
+      "problem": "The paper says the harness comprises four layers including 'Layer 3 --- Ablations (11 configs)' and 'Layer 4 --- Profiling,' but the reported results section only provides explicit outcomes for unit tests, domain benchmarks, and one complexity/profile summary. There is no actual ablation result table or narrative despite repeatedly advertising 11 ablation configurations. This creates a structure/evidence mismatch.",
+      "suggested_fix": "Either add a compact ablation-results table with the available synthetic numbers and a sentence clarifying their limited interpretability at random initialisation, or revise the validation setup language to say these ablations are implemented in the harness but not reported as substantive comparative results in this paper.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_07",
+      "severity": "minor",
+      "category": "factual",
+      "location": "Section 4.1, opening sentence (line 241)",
+      "problem": "The sentence says the four-layer validation structure 'follows the structure of Kaplan et al. (2020),' but that citation is a scaling-laws paper and is not an obvious source for the specific unit-test/domain-benchmark/ablation/profiling taxonomy used here. This reads as a weak or misapplied citation rather than real grounding for the evaluation structure.",
+      "suggested_fix": "Remove the citation to Kaplan et al. from this sentence, or replace it with a source that actually motivates multi-layer software/ML validation structure.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_08",
+      "severity": "minor",
+      "category": "structure",
+      "location": "NeurIPS Paper Checklist, item 6 'Broader Impacts' (lines 623--625)",
+      "problem": "The checklist claims the paper discusses intended use and deployment limits, but there is no visible broader-impacts or responsible-use discussion in the main body before the checklist. The checklist should summarize content that actually appears in the paper, not introduce claims absent from the manuscript.",
+      "suggested_fix": "Add a short broader-impacts/responsible-use paragraph in the Discussion section covering expert oversight, risks of misleading restorations, and non-deployment without conservator review, or revise the checklist answer to match the current manuscript content.",
+      "persisted_from_previous": false
+    }
+  ],
+  "scope_check": {
+    "overstates_empirical_results": false,
+    "claims_sota_without_numbers": false,
+    "relabels_synthetic_as_real": false,
+    "demands_trained_model_results": false,
+    "ignores_research_eval_gaps": false,
+    "states_unverified_claim_as_fact": true,
+    "claims_baseline_superiority_without_coverage": false
+  },
+  "stats": {
+    "blockers": 1,
+    "majors": 4,
+    "minors": 2,
+    "nits": 0
+  }
+}

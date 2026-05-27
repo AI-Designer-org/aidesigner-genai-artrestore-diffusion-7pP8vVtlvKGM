@@ -1,0 +1,31 @@
+{
+  "verdict": "needs_revision",
+  "iteration": 1,
+  "summary": "The required paper draft is missing from the specified location, so no end-to-end review of framing, claims, citations, structure, or LaTeX was possible. Per the review contract, this is a blocking issue and the critique stops here.",
+  "issues": [
+    {
+      "id": "i_01",
+      "severity": "blocker",
+      "category": "structure",
+      "location": "/artifacts/j_7pP8vVtlvKGM/work/paper/v1/PAPER.tex",
+      "problem": "The required input file PAPER.tex is missing or unreadable at the path specified for critique iteration 1, so the paper cannot be reviewed end-to-end.",
+      "suggested_fix": "Place the current draft at /artifacts/j_7pP8vVtlvKGM/work/paper/v1/PAPER.tex with readable permissions, then rerun the critique pass.",
+      "persisted_from_previous": false
+    }
+  ],
+  "scope_check": {
+    "overstates_empirical_results": false,
+    "claims_sota_without_numbers": false,
+    "relabels_synthetic_as_real": false,
+    "demands_trained_model_results": false,
+    "ignores_research_eval_gaps": false,
+    "states_unverified_claim_as_fact": false,
+    "claims_baseline_superiority_without_coverage": false
+  },
+  "stats": {
+    "blockers": 1,
+    "majors": 0,
+    "minors": 0,
+    "nits": 0
+  }
+}
