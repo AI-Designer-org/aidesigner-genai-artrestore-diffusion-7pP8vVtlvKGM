@@ -1,0 +1,197 @@
+{
+  "task_level": "level_1",
+  "domain": "GenAI",
+  "sub_domains": ["Computer Vision", "Trustworthiness/XAI"],
+  "upstream_contract_present": true,
+  "contract_traceability": [
+    {"contract_item": "Gap 1: Unified architecture across damage types", "status": "grounded", "coverage": "test_benchmarks.py::TestDamageTypeUniformity — 5 damage types tested"},
+    {"contract_item": "Gap 2: Style certificate", "status": "hypothesis", "coverage": "test_benchmarks.py::TestStyleCertificate — violation rate and mean distance"},
+    {"contract_item": "Gap 3: Interpretable attribution", "status": "hypothesis", "coverage": "test_benchmarks.py::TestAttributionQuality — spatial coherence and empty-input handling"},
+    {"contract_item": "Gap 4: Standardised benchmark", "status": "grounded", "coverage": "test_benchmarks.py — 10 benchmark classes covering all dimensions"},
+    {"contract_item": "Gap 5: Metric-expert correlation", "status": "TODO: unverified", "coverage": "No benchmark for metric-expert correlation (requires human study)"},
+    {"contract_item": "Baseline: LaMa", "status": "grounded", "coverage": "TODO: unverified — LaMa pretrained model not integrated; comparative run script needed"},
+    {"contract_item": "Baseline: SD Inpainting", "status": "grounded", "coverage": "run_ablations.py::no_exemplar_memory + text_style_only approximates SD Inpainting"},
+    {"contract_item": "Baseline: StyleGAN2 inversion", "status": "grounded", "coverage": "TODO: unverified — external pipeline"},
+    {"contract_item": "Ablation 1: Disable exemplar memory", "status": "architect", "coverage": "run_ablations.py::no_exemplar_memory"},
+    {"contract_item": "Ablation 2: Disable artist embedding", "status": "architect", "coverage": "run_ablations.py::no_artist_embedding"},
+    {"contract_item": "Ablation 3: Remove boundary gating", "status": "architect", "coverage": "run_ablations.py::no_boundary_gate"},
+    {"contract_item": "Ablation 4: AdaLN vs cross-attn", "status": "architect", "coverage": "run_ablations.py::adaln_only + cross_attn_only"},
+    {"contract_item": "Ablation 5: Vary exemplar neighbors", "status": "architect", "coverage": "run_ablations.py::few_neighbors + many_neighbors"},
+    {"contract_item": "Ablation 6: Vary style loss weight", "status": "architect", "coverage": "run_ablations.py::no_style_loss + high_style_loss"},
+    {"contract_item": "Ablation 7: Vary entropy weight", "status": "architect", "coverage": "run_ablations.py::no_attn_reg + high_attn_reg"},
+    {"contract_item": "Ablation 8: Text-only vs exemplar", "status": "architect", "coverage": "run_ablations.py::text_style_only"}
+  ],
+  "baseline_status": [
+    {"name": "LaMa", "status": "TODO: unverified", "notes": "Requires separate pretrained LaMa evaluation pipeline"},
+    {"name": "SD Inpainting (no conditioning)", "status": "approximated", "notes": "Ablation no_exemplar_memory + no_artist_embedding approximates SD Inpainting"},
+    {"name": "SD Inpainting + CLIP text", "status": "approximated", "notes": "Ablation text_style_only approximates"},
+    {"name": "StyleGAN2 inversion + inpainting", "status": "TODO: unverified", "notes": "Requires external pipeline integration"}
+  ],
+  "claim_status_summary": {
+    "grounded": [
+      "Single architecture handles all damage types via mask-adaptive FiLM (no per-type routing)",
+      "Style certificate metric defined and computable (embedding distance from artist centroid)",
+      "Per-patch attribution via exemplar memory cross-attention weights"
+    ],
+    "hypothesis": [
+      "Style certificate provides meaningful bound on style deviation (requires trained model)",
+      "Boundary gating reduces seams vs no gating (requires trained model)",
+      "Dual injection (AdaLN + cross-attn) outperforms each alone"
+    ],
+    "TODO_unverified": [
+      "Metric-expert correlation sufficient to reduce panel size (requires human study)",
+      "Single artist embedding sufficient across diverse sub-periods (requires multi-period artist data)",
+      "FAISS ANN recall on artistic features (requires real artistic features)",
+      "LaMa and StyleGAN2 baselines not yet evaluated",
+      "Per-damage-type LPIPS/DISTS targets not yet measured on trained model"
+    ]
+  },
+  "scores": {
+    "novelty": {
+      "score": 4,
+      "evidence": [
+        "Mask-adaptive FiLM for unified damage-type handling is grounded in research gap analysis",
+        "Style exemplar memory cross-attention with attribution is a novel combination",
+        "Style certificate formalization is novel (no prior work provides bounds on style deviation)"
+      ],
+      "concerns": [
+        "Individual components (FiLM, cross-attention, FAISS retrieval) are established techniques",
+        "Novelty is in the combination and application domain, not in individual algorithmic innovations"
+      ]
+    },
+    "experimental_comprehensiveness": {
+      "score": 4,
+      "evidence": [
+        "13 unit test classes covering shapes, gradients, numerics, and correctness across all components",
+        "10 domain-specific benchmark classes covering all 5 damage types, style certificate, CFG, attribution, memory diversity, boundary gate behavior, DDIM coherence, and mask encoder generalization",
+        "11 ablation configurations covering all proposed single-field changes from the traceability table",
+        "Profiling script with GPU memory, operator breakdown, and FLOP estimation"
+      ],
+      "concerns": [
+        "Benchmarks use synthetic data (not real artwork) — evaluation on real artwork requires data pipeline",
+        "Expert panel evaluation protocol is defined but not implemented (requires human subjects)",
+        "LaMa and StyleGAN2 baselines not integrated into ablation runner"
+      ]
+    },
+    "theoretical_foundation": {
+      "score": 3,
+      "evidence": [
+        "Inductive bias statements provided for all 10 major design choices in architecture document",
+        "Style certificate grounded in feature embedding distance from artist manifold centroid",
+        "DDIM sampling theory well-motivated (deterministic for reproducible attribution)",
+        "CFG scale rationale provided (5.0 chosen vs SD's 7.5)"
+      ],
+      "concerns": [
+        "No formal bound proven for style certificate — threshold is empirical (3σ heuristic)",
+        "No analysis of when exemplar cross-attention might fail (e.g., artist with very limited corpus)",
+        "No completeness proof for damage-type coverage (5 types may not cover all real damage)"
+      ]
+    },
+    "result_analysis": {
+      "score": 2,
+      "evidence": [
+        "Benchmark outputs are self-validating (assertions on shapes, NaN/Inf checks, statistical bounds)",
+        "Ablation runner produces quantitative comparisons across config variants",
+        "Profiling produces measurable memory and timing results"
+      ],
+      "concerns": [
+        "No trained model results — all benchmarks run on randomly initialized models",
+        "Expected metric targets (LPIPS ≤ 0.08, DISTS ≤ 0.06) are aspirational, not yet verified",
+        "No learning curves or training convergence analysis"
+      ]
+    },
+    "implementation_reproducibility": {
+      "score": 4,
+      "evidence": [
+        "All tests runnable with single commands: pytest, python run_ablations.py, python profile_model.py",
+        "Smoke test provides end-to-end validation of all components",
+        "Config dataclass with post-init test mode enables fast iteration",
+        "All random operations use torch.randn (seeded at test level)",
+        "Shape assertions throughout with clear error messages"
+      ],
+      "concerns": [
+        "No fixed random seed across all tests (some benchmarks may be non-deterministic)",
+        "No Docker/conda environment specification for dependency reproduction",
+        "No CI configuration provided"
+      ]
+    },
+    "writing_readiness": {
+      "score": 3,
+      "evidence": [
+        "Architecture document has full inductive bias justification table",
+        "Research contract clearly states falsification conditions",
+        "Ablation results format is paper-ready (table with comparative metrics)",
+        "Profiling output provides standard ML efficiency reporting format"
+      ],
+      "concerns": [
+        "No paper draft or results section — this is pre-experimental infrastructure",
+        "Related work citations are in the research document but not in code/test docstrings",
+        "No figure-generation scripts for the attribution visualization concept"
+      ]
+    }
+  },
+  "blocking_gaps": [
+    {
+      "code": "baseline_not_beaten",
+      "description": "LaMa baseline evaluation pipeline not implemented. The architecture cannot claim superiority without comparative results.",
+      "severity": "high"
+    },
+    {
+      "code": "benchmark_not_executable",
+      "description": "StyleGAN2 inversion + inpainting baseline not integrated",
+      "severity": "medium"
+    },
+    {
+      "code": "claim_not_grounded",
+      "description": "Style certificate (falsification condition 1) and expert agreement (falsification condition 2) cannot be verified without a trained model",
+      "severity": "high"
+    },
+    {
+      "code": "novelty_unverified",
+      "description": "Metric-expert correlation (falsification condition 3) requires human subjects study — cannot be validated by automated tests",
+      "severity": "high"
+    },
+    {
+      "code": "coverage_gap",
+      "description": "Per-damage-type LPIPS/DISTS evaluation requires trained model — current benchmarks use proxy metrics (output std, MSE)",
+      "severity": "medium"
+    }
+  ],
+  "recommended_next_experiments": [
+    {
+      "experiment": "Train the full model on synthetic damaged data and evaluate all 10 benchmarks",
+      "expected_outcome": "Per-damage-type LPIPS/DISTS numbers; style certificate violation rate; attention diversity",
+      "effort": "high"
+    },
+    {
+      "experiment": "Integrate LaMa pretrained model into ablation runner for comparative evaluation",
+      "expected_outcome": "Quantitative comparison showing the unified architecture matches or exceeds LaMa on all damage types",
+      "effort": "medium"
+    },
+    {
+      "experiment": "Ablation: run AdaLN-only vs cross-attn-only style injection on trained model",
+      "expected_outcome": "Identify whether dual injection is necessary or one pathway dominates",
+      "effort": "medium"
+    },
+    {
+      "experiment": "Ablation: vary exemplar neighbors (4→8→16→32→64) on trained model to find U-curve",
+      "expected_outcome": "Optimal n_exemplar_neighbors; verify U-curve hypothesis for DISTS",
+      "effort": "low"
+    },
+    {
+      "experiment": "Compute embedding distance per period for multi-period artists (e.g., Picasso)",
+      "expected_outcome": "Verify whether single artist embedding suffices or per-period embeddings are needed",
+      "effort": "medium"
+    },
+    {
+      "experiment": "Human subjects pilot (n=3 experts, 50 samples) to measure DISTS-expert Spearman ρ",
+      "expected_outcome": "Validate or falsify the metric-expert correlation hypothesis",
+      "effort": "high"
+    },
+    {
+      "experiment": "Measure FAISS recall@16 on real artistic features vs random features",
+      "expected_outcome": "Verify that IVF-PQ ANN is adequate for artistic feature distributions",
+      "effort": "low"
+    }
+  ]
+}
